@@ -2,8 +2,12 @@ name: Build APK
 
 on:
   push:
-    branches: [ main, master ]
+    branches:
+      - "**"
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -49,9 +53,24 @@ jobs:
           chmod +x gradlew
           ./gradlew :app:assembleDebug --no-daemon
 
+      - name: Prepare APK file
+        run: cp app/build/outputs/apk/debug/app-debug.apk DashCam-debug.apk
+
       - name: Upload DashCam APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: DashCam-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: DashCam-debug.apk
           if-no-files-found: error
+
+      - name: Publish APK to GitHub Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view latest >/dev/null 2>&1; then
+            gh release upload latest DashCam-debug.apk --clobber
+          else
+            gh release create latest DashCam-debug.apk \
+              --title "DashCam Latest APK" \
+              --notes "Automated debug APK build from GitHub Actions."
+          fi
