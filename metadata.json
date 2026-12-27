@@ -1,0 +1,6 @@
+{
+  "name": "DashCam",
+  "description": "Connect to a Wi-Fi dashcam (CARDV) for live RTSP viewing, front/rear camera switching, license plate OCR, and recording playback/export.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
